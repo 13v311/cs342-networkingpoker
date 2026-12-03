@@ -34,16 +34,21 @@ public class ClientController {
 
     @FXML
     private void showGameScreen() throws Exception {
-        ClientApp.showScreen("game.fxml", "Three Card Poker — Game");
+        ClientApp.showScreen("fxml/game.fxml", "Three Card Poker — Game");
     }
 
     @FXML
     private void showResultsScreen() throws Exception {
-        ClientApp.showScreen("results.fxml", "Three Card Poker — Results");
+        ClientApp.showScreen("fxml/results.fxml", "Three Card Poker — Results");
     }
 
     @FXML
     private void showConnectionScreen() throws Exception {
-        ClientApp.showScreen("connection.fxml", "Three Card Poker — Connect");
+        ClientApp.showScreen("fxml/connection.fxml", "Three Card Poker — Connect");
+    }
+
+    @FXML
+    private void switchToRules() throws Exception {
+        ClientApp.showScreen("fxml/rules.fxml", "Three Card Poker - Rules");
     }
 }

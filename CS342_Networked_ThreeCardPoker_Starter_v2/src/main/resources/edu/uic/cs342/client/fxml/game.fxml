@@ -80,19 +80,19 @@
 
           <ImageView fx:id="p1Card1" fitHeight="80.0" fitWidth="60.0" layoutY="0.0" layoutX="100.0">
             <image>
-              <Image url="/edu/uic/cs342/poker/images/PNG-cards-1.3/back_of_card.png"/>
+              <Image url="/edu/uic/cs342/client/images/PNG-cards-1.3/back_of_card.png"/>
             </image>
           </ImageView>
 
           <ImageView fx:id="p1Card2" fitHeight="80.0" fitWidth="60.0" layoutY="0.0" layoutX="200.0">
             <image>
-              <Image url="/edu/uic/cs342/poker/images/PNG-cards-1.3/back_of_card.png"/>
+              <Image url="/edu/uic/cs342/client/images/PNG-cards-1.3/back_of_card.png"/>
             </image>
           </ImageView>
 
           <ImageView fx:id="p1Card3" fitHeight="80.0" fitWidth="60.0" layoutY="0.0" layoutX="300.0">
             <image>
-              <Image url="/edu/uic/cs342/poker/images/PNG-cards-1.3/back_of_card.png"/>
+              <Image url="/edu/uic/cs342/client/images/PNG-cards-1.3/back_of_card.png"/>
             </image>
           </ImageView>
         </Pane>
@@ -121,8 +121,8 @@
         </VBox>
 
         <HBox spacing="25" alignment="CENTER">
-          <Button fx:id="PlayButton1" styleClass="primary-button, play-button" text="Play" onAction="#play1"/>
-          <Button fx:id="FoldButton1" styleClass="secondary-button, fold-button" text="Fold" onAction="#fold1"/>
+          <Button fx:id="PlayButton1" styleClass="primary-button, play-button" text="Play" onAction="#handlePlay"/>
+          <Button fx:id="FoldButton1" styleClass="secondary-button, fold-button" text="Fold" onAction="#handleFold"/>
         </HBox>
       </VBox>
       <Region HBox.hgrow="ALWAYS"/>
