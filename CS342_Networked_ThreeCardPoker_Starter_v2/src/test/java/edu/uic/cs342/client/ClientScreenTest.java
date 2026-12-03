@@ -15,7 +15,7 @@ class ClientScreenTest extends ApplicationTest {
     @Override
     public void start(Stage stage) throws Exception {
         Parent root = FXMLLoader.load(
-            ClientApp.class.getResource("/edu/uic/cs342/client/connection.fxml")
+            ClientApp.class.getResource("/edu/uic/cs342/client/fxml/connection.fxml")
         );
         stage.setScene(new Scene(root));
         stage.show();

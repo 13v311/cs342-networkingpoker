@@ -12,7 +12,7 @@ public class ClientApp extends Application {
     @Override
     public void start(Stage stage) throws Exception {
         primaryStage = stage;
-        showScreen("connection.fxml", "Three Card Poker — Connect");
+        showScreen("fxml/connection.fxml", "Three Card Poker — Connect");
         stage.show();
     }
 
