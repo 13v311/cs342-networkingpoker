@@ -1,4 +1,4 @@
-package edu.uic.cs342.client.cards;
+package edu.uic.cs342.cards;
 
 public enum Suit {
     SPADES,

@@ -1,6 +1,6 @@
-package edu.uic.cs342.client.Service;
+package edu.uic.cs342.Service;
 
-import edu.uic.cs342.client.cards.Card;
+import edu.uic.cs342.cards.Card;
 import java.util.List;
 
 public interface GameRules {

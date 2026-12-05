@@ -1,10 +1,7 @@
-package edu.uic.cs342.client.Service;
+package edu.uic.cs342.Service;
 
-import edu.uic.cs342.client.GameLogic.Dealer;
-import edu.uic.cs342.client.GameLogic.DealerInterface;
-import edu.uic.cs342.client.GameLogic.Player;
-import edu.uic.cs342.client.GameLogic.ThreeCardLogic;
-import edu.uic.cs342.client.cards.Deck;
+import edu.uic.cs342.GameLogic.DealerInterface;
+import edu.uic.cs342.GameLogic.Player;
 
 public class GameService {
 
@@ -18,17 +15,14 @@ public class GameService {
     }
 
     private Player player1;
-    private Player player2;
     private DealerInterface dealer;
     private GameStates state;
     private GameRules rules;
     private int player1DidWin;
-    private int player2DidWin;
-
 
     public GameService(Player player1, Player player2, DealerInterface dealer, GameRules rules){
         this.player1 = player1;
-        this.player2 = player2;
+        //this.player2 = player2;
         this.dealer = dealer;
         this.state = GameStates.WAITING;
         this.rules = rules;
@@ -39,7 +33,7 @@ public class GameService {
             throw new IllegalStateException("A round has already started");
         }
         player1.clearHand();
-        player2.clearHand();
+        //player2.clearHand();
         dealer.reset();
         dealer.shuffle();
 
@@ -47,12 +41,12 @@ public class GameService {
 
     }
 
-    public void wagers(int ante1, int ppWager1, int ante2, int ppWager2){
+    public void wagers(int ante1, int ppWager1){
         if(state != GameStates.WAGERING){
             throw new IllegalStateException("Not accepting wagers");
         }
         player1.bets(ante1, ppWager1);
-        player2.bets(ante2, ppWager2);
+        //player2.bets(ante2, ppWager2);
 
         state = GameStates.DECIDING;
 
@@ -61,7 +55,7 @@ public class GameService {
     }
 
     private void deals(){
-        dealer.dealsPlayer(player1, player2);
+        dealer.dealsPlayer(player1);
     }
 
     public void play(Player player){
@@ -73,11 +67,8 @@ public class GameService {
         }
         player.plays();
 
-        if(player1.getDecided() && player2.getDecided()){
-            //proceed to showdown
-            state = GameStates.SHOWDOWN;
-            showdown(); //Should only be called once
-        }
+        state = GameStates.SHOWDOWN;
+        showdown(); //Should only be called once
 
     }
 
@@ -90,11 +81,10 @@ public class GameService {
         }
         player.folds();
 
-        if(player1.getDecided() && player2.getDecided()){
-            //proceed to showdown
-            state = GameStates.SHOWDOWN;
-            showdown(); //Should only be called once
-        }
+        //proceed to showdown
+        state = GameStates.SHOWDOWN;
+        showdown(); //Should only be called once
+
     }
 
     private void showdown(){
@@ -112,30 +102,19 @@ public class GameService {
             player1.setDidWin(-2);
         }
 
-        if(player2.getPlayed()){
-            player2DidWin = rules.compareHands(dealer.getHand(), player2.getHand());
-            player2.setDidWin(player2DidWin);
-        }
-        else{
-            player2DidWin = -2; //For folded
-            player2.setDidWin(-2);
-        }
-
         int player1Won = playerPayouts(player1, player1DidWin);
-        int player2Won = playerPayouts(player2, player2DidWin);
 
         state = GameStates.RESULTS;
-        payouts(player1Won, player2Won);
+        payouts(player1Won);
     }
 
 
-    private void payouts(int player1Won, int player2Won){
+    private void payouts(int player1Won){
         if(state != GameStates.RESULTS){
             throw new IllegalStateException("Round finished and showing results");
         }
 
         player1.outcome(player1Won);
-        player2.outcome(player2Won);
     }
 
     public void continueNextRound(){

@@ -1,7 +1,7 @@
-package edu.uic.cs342.client.GameLogic;
+package edu.uic.cs342.GameLogic;
 
-import edu.uic.cs342.client.cards.Card;
-import edu.uic.cs342.client.cards.Deck;
+import edu.uic.cs342.cards.Card;
+import edu.uic.cs342.cards.Deck;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -38,10 +38,9 @@ public class Dealer implements DealerInterface {
 
     }
 
-    public void dealsPlayer(Player player1, Player player2){
+    public void dealsPlayer(Player player1){
         for(int i = 0; i < 3; i++){
             player1.addCard(deal());
-            player2.addCard(deal());
         }
     }
 

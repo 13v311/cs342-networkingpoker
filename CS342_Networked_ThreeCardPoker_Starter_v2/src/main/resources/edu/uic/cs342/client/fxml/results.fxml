@@ -10,7 +10,7 @@
 <VBox xmlns="http://javafx.com/javafx"
       xmlns:fx="http://javafx.com/fxml"
       fx:controller="edu.uic.cs342.client.ClientController"
-      stylesheets="@../css/results.css">
+      stylesheets="@../../css/results.css">
 
   <VBox minWidth="650.0" minHeight="600.0">
     <padding><Insets top="24" right="24" bottom="24" left="24"/></padding>

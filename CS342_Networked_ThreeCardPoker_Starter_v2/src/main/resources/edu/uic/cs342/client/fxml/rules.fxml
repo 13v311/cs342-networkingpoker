@@ -13,7 +13,7 @@
       xmlns:fx="http://javafx.com/fxml"
       fx:controller="edu.uic.cs342.client.ClientController"
       spacing="20"
-      stylesheets="@../css/rules.css">
+      stylesheets="@../../css/rules.css">
     <padding><Insets top="24" right="24" bottom="24" left="24"/></padding>
     <VBox alignment="CENTER" spacing="5" styleClass="rules-box">
         <Label styleClass="rules-header">Rules</Label>

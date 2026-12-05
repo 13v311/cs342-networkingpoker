@@ -1,6 +1,6 @@
-package edu.uic.cs342.client.GameLogic;
+package edu.uic.cs342.GameLogic;
 
-import edu.uic.cs342.client.cards.Card;
+import edu.uic.cs342.cards.Card;
 
 import java.util.ArrayList;
 import java.util.List;

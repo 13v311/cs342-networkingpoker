@@ -1,6 +1,6 @@
-package edu.uic.cs342.client.GameLogic;
+package edu.uic.cs342.GameLogic;
 
-import edu.uic.cs342.client.cards.Card;
+import edu.uic.cs342.cards.Card;
 import java.util.List;
 
 public interface DealerInterface {
@@ -9,7 +9,7 @@ public interface DealerInterface {
 
     void shuffle();
 
-    void dealsPlayer(Player player1, Player player2);
+    void dealsPlayer(Player player1);
 
     void dealsDealer();
 

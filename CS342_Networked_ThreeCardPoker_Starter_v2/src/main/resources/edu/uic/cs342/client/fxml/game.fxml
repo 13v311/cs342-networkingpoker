@@ -16,7 +16,7 @@
 <StackPane xmlns="http://javafx.com/javafx"
            xmlns:fx="http://javafx.com/fxml"
            fx:controller="edu.uic.cs342.client.ClientController"
-           stylesheets="@../css/game.css">
+           stylesheets="@../../css/game.css">
   <padding><Insets top="24" right="24" bottom="24" left="24"/></padding>
 
   <!-- Layer 1, the original content -->
@@ -33,26 +33,26 @@
       <Pane prefWidth="500.0" prefHeight="200.0">
         <ImageView fx:id="deckCard" fitHeight="80" fitWidth="60" layoutY="0.0" layoutX="400.0">
           <image>
-            <Image url="/edu/uic/cs342/client/images/PNG-cards-1.3/back_of_card.png"/>
+            <Image url="/edu/uic/cs342/images/PNG-cards-1.3/back_of_card.png"/>
           </image>
         </ImageView>
         <padding><Insets top="24" right="24" bottom="24" left="24"/></padding>
         <Label text="Dealer" styleClass="player-label"></Label>
         <ImageView fx:id="dealerCard1" fitHeight="80" fitWidth="60.0" layoutY="100.0" layoutX="300.0">
           <image>
-            <Image url="/edu/uic/cs342/client/images/PNG-cards-1.3/back_of_card.png"/>
+            <Image url="/edu/uic/cs342/images/PNG-cards-1.3/back_of_card.png"/>
           </image>
         </ImageView>
 
         <ImageView fx:id="dealerCard2" fitHeight="80.0" fitWidth="60.0" layoutY="100.0" layoutX="400.0">
           <image>
-            <Image url="/edu/uic/cs342/client/images/PNG-cards-1.3/back_of_card.png"/>
+            <Image url="/edu/uic/cs342/images/PNG-cards-1.3/back_of_card.png"/>
           </image>
         </ImageView>
 
         <ImageView fx:id="dealerCard3" fitHeight="80.0" fitWidth="60.0" layoutY="100.0" layoutX="500.0">
           <image>
-            <Image url="/edu/uic/cs342/client/images/PNG-cards-1.3/back_of_card.png"/>
+            <Image url="/edu/uic/cs342/images/PNG-cards-1.3/back_of_card.png"/>
           </image>
         </ImageView>
 
@@ -80,19 +80,19 @@
 
           <ImageView fx:id="p1Card1" fitHeight="80.0" fitWidth="60.0" layoutY="0.0" layoutX="100.0">
             <image>
-              <Image url="/edu/uic/cs342/client/images/PNG-cards-1.3/back_of_card.png"/>
+              <Image url="/edu/uic/cs342/images/PNG-cards-1.3/back_of_card.png"/>
             </image>
           </ImageView>
 
           <ImageView fx:id="p1Card2" fitHeight="80.0" fitWidth="60.0" layoutY="0.0" layoutX="200.0">
             <image>
-              <Image url="/edu/uic/cs342/client/images/PNG-cards-1.3/back_of_card.png"/>
+              <Image url="/edu/uic/cs342/images/PNG-cards-1.3/back_of_card.png"/>
             </image>
           </ImageView>
 
           <ImageView fx:id="p1Card3" fitHeight="80.0" fitWidth="60.0" layoutY="0.0" layoutX="300.0">
             <image>
-              <Image url="/edu/uic/cs342/client/images/PNG-cards-1.3/back_of_card.png"/>
+              <Image url="/edu/uic/cs342/images/PNG-cards-1.3/back_of_card.png"/>
             </image>
           </ImageView>
         </Pane>
