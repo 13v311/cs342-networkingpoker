@@ -13,7 +13,6 @@ import java.util.concurrent.atomic.AtomicInteger;
 
 public class PokerServer {
 
-    /** Callbacks are invoked from server/worker threads, NOT the JavaFX thread. */
     public interface ServerListener {
         void onServerStarted(int port);
         void onServerStopped();
@@ -34,7 +33,6 @@ public class PokerServer {
     private ExecutorService workerPool;
     private Thread acceptThread;
 
-    /** Receives events from every ClientHandler and forwards them to the ServerListener. */
     private final ClientHandler.Callback handlerCallback = new ClientHandler.Callback() {
         @Override
         public void onMessage(ClientHandler handler, String message) {
@@ -46,7 +44,6 @@ public class PokerServer {
 
         @Override
         public void onDisconnect(ClientHandler handler) {
-            // remove(key, value) guarantees the disconnect event fires only once
             if (clients.remove(handler.getId(), handler)) {
                 ServerListener l = listener;
                 if (l != null) {
@@ -71,7 +68,6 @@ public class PokerServer {
         this.listener = listener;
     }
 
-    /** Opens the listening socket and starts accepting clients in the background. */
     public synchronized void start() {
         if (running) {
             return;
@@ -114,7 +110,6 @@ public class PokerServer {
                     l.onClientConnected(id);
                 }
             } catch (SocketException e) {
-                // Thrown when stop() closes the ServerSocket; expected on shutdown.
                 if (running) {
                     notifyError("Accept failed", e);
                 }
@@ -127,7 +122,6 @@ public class PokerServer {
         }
     }
 
-    /** Closes the listening socket and every active client connection. */
     public synchronized void stop() {
         if (!running) {
             return;
@@ -157,14 +151,12 @@ public class PokerServer {
         }
     }
 
-    /** Sends a line of text to every connected client. */
     public void broadcast(String message) {
         for (ClientHandler handler : clients.values()) {
             handler.send(message);
         }
     }
 
-    /** Sends a line of text to one client. Returns false if the client is unknown. */
     public boolean sendTo(String clientId, String message) {
         ClientHandler handler = clients.get(clientId);
         if (handler == null) {
@@ -174,10 +166,6 @@ public class PokerServer {
         return true;
     }
 
-    /**
-     * Closes one client's socket. The handler's read loop then ends and the normal
-     * disconnect callbacks fire. Call this right after sending GOODBYE.
-     */
     public void disconnect(String clientId) {
         ClientHandler handler = clients.get(clientId);
         if (handler != null) {

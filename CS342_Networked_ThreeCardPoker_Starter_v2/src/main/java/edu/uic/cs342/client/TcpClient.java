@@ -9,10 +9,7 @@ import java.net.Socket;
 import java.nio.charset.StandardCharsets;
 import java.util.concurrent.atomic.AtomicBoolean;
 
-/**
- * TODO: Implement the client-side Socket connection and message handling.
- * Keep this class independent of JavaFX controls so it can be substituted in tests.
- */
+
 public class TcpClient {
 
     public interface MessageListener {
@@ -35,7 +32,6 @@ public class TcpClient {
 
 
     public synchronized void connect(String host, int port) throws IOException {
-        // TODO: Open a Socket. Call this method from a worker thread, not the FX thread.
         if (socket != null && !socket.isClosed()) {
             throw new IOException("Already connected");
         }
@@ -60,7 +56,6 @@ public class TcpClient {
     }
 
     public void send(String message) throws IOException {
-        // TODO: Send one newline-terminated protocol message.
         PrintWriter writer = out;
         if (writer == null || closed) {
             throw new IOException("Not connected");
@@ -72,7 +67,6 @@ public class TcpClient {
     }
 
     public void listen() throws IOException {
-        // TODO: Read server messages on a worker thread and notify the UI through a callback.
         BufferedReader reader = in;
         if (reader == null) {
             throw new IOException("Not connected");
@@ -87,7 +81,6 @@ public class TcpClient {
                 }
             }
         } catch (IOException e) {
-            // If we closed the socket ourselves, this is expected and not an error.
             if (!closed) {
                 throw e;
             }
@@ -102,7 +95,7 @@ public class TcpClient {
         closed = true;
         Socket s = socket;
         if (s != null) {
-            s.close(); // also unblocks a pending readLine() in listen()
+            s.close();
         }
     }
 
@@ -120,7 +113,6 @@ public class TcpClient {
     }
 
     private void notifyDisconnected() {
-        // compareAndSet makes sure the callback fires only once
         if (disconnectNotified.compareAndSet(false, true)) {
             MessageListener l = listener;
             if (l != null) {

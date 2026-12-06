@@ -1,7 +1,5 @@
 package edu.uic.cs342.server;
 
-// Add your server package line here, e.g. package edu.uic.cs342.server;
-
 import edu.uic.cs342.GameLogic.Dealer;
 import edu.uic.cs342.GameLogic.Player;
 import edu.uic.cs342.GameLogic.ThreeCardLogic;
@@ -16,26 +14,8 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.Collectors;
 
-/**
- * Server-side game logic. Each connected client gets its own Player, Dealer, Deck and
- * GameService (everyone plays their own hand against the dealer), and the server is the
- * only place where cards are dealt and money is paid out. Clients only send intent.
- *
- * No JavaFX and no sockets here: it talks to the outside world through {@link Host}.
- *
- * Client -> server:  JOIN|name   BET|ante|pairplus   PLAY   FOLD   NEW_ROUND   QUIT
- * Server -> client:  WELCOME|id
- *                    STATE|phase|balance|totalWinnings
- *                    CARDS|PLAYER|c1,c2,c3|handRank
- *                    CARDS|DEALER|c1,c2,c3|handRank|dealerQualifies
- *                    RESULT|outcome|anteResult|playResult|pairPlusResult|net|balance|totalWinnings
- *                    ERROR|message
- *                    GOODBYE
- * A card is RANK:SUIT using the enum names, e.g. ACE:SPADES or TEN:HEARTS.
- */
 public class GameCoordinator {
 
-    /** How the coordinator reaches the network and the UI. Called from network threads. */
     public interface Host {
         void send(String clientId, String line);
         void disconnect(String clientId);
@@ -55,7 +35,6 @@ public class GameCoordinator {
         this.host = host;
     }
 
-    /** One connected client and the game that belongs to them. */
     private static final class Session {
         final String clientId;
         String name;
@@ -68,8 +47,6 @@ public class GameCoordinator {
         }
     }
 
-    // ---- lifecycle ----
-
     public void clientConnected(String clientId) {
         sessions.putIfAbsent(clientId, new Session(clientId));
     }
@@ -81,10 +58,7 @@ public class GameCoordinator {
         }
     }
 
-    // ---- incoming messages ----
-
     public void handleMessage(String clientId, String line) {
-        // A message can beat onClientConnected, so create the session on demand
         Session s = sessions.computeIfAbsent(clientId, Session::new);
         String[] parts = line.trim().split("\\|", -1);
         String command = parts[0].toUpperCase(Locale.ROOT);
@@ -101,7 +75,6 @@ public class GameCoordinator {
                     default          -> sendError(s, "Unknown command");
                 }
             } catch (IllegalStateException | IllegalArgumentException e) {
-                // GameService/Player refused the action: log the details, tell the client briefly
                 host.log("Rejected request from " + clientId + ": " + e.getMessage());
                 sendError(s, "That action is not allowed right now");
             }
@@ -126,7 +99,7 @@ public class GameCoordinator {
         Player player = new Player(STARTING_BALANCE);
         Dealer dealer = new Dealer(new Deck());
         GameService game = new GameService(player, dealer, new DefaultGameRules());
-        game.startGame(); // WAITING -> WAGERING
+        game.startGame();
 
         s.name = name;
         s.player = player;
@@ -166,13 +139,13 @@ public class GameCoordinator {
             sendError(s, "Bets must be between " + MIN_BET + " and " + MAX_BET);
             return;
         }
-        // The play wager equals the ante, so the player must be able to cover both
+
         if (ante * 2 + pairPlus > s.player.getAmount()) {
             sendError(s, "Not enough funds for that bet");
             return;
         }
 
-        s.game.wagers(ante, pairPlus); // deals the player's hand, WAGERING -> DECIDING
+        s.game.wagers(ante, pairPlus);
 
         send(s, "CARDS|PLAYER|" + encode(s.player.getHand()) + "|" + rankOf(s.player.getHand()));
         sendState(s);
@@ -196,7 +169,6 @@ public class GameCoordinator {
         } else {
             s.game.fold(s.player);
         }
-        // GameService has already run the showdown and paid out; now report it
 
         List<Card> dealerHand = s.dealer.getHand();
         send(s, "CARDS|DEALER|" + encode(dealerHand) + "|" + rankOf(dealerHand)
@@ -213,7 +185,7 @@ public class GameCoordinator {
             sendError(s, "The current round is not finished");
             return;
         }
-        s.game.continueNextRound(); // RESULTS -> WAGERING
+        s.game.continueNextRound();
         sendState(s);
     }
 
@@ -222,7 +194,6 @@ public class GameCoordinator {
         host.disconnect(s.clientId);
     }
 
-    // ---- outgoing messages ----
 
     private void sendState(Session s) {
         send(s, "STATE|" + s.game.getState() + "|" + s.player.getAmount()
@@ -236,7 +207,7 @@ public class GameCoordinator {
         if (p.getFolded()) {
             outcome = "FOLD";
         } else if (!s.dealer.qualify()) {
-            outcome = "DEALER_NO_QUALIFY"; // ante pays 1:1, play wager returned
+            outcome = "DEALER_NO_QUALIFY";
         } else if (p.getDidWin() == 1) {
             outcome = "WIN";
         } else if (p.getDidWin() == -1) {
@@ -245,7 +216,6 @@ public class GameCoordinator {
             outcome = "PUSH";
         }
 
-        // After the showdown, GameService stores the signed results on the player
         int anteResult = p.getAnte();
         int playResult = p.getPlayWager();
         int pairPlusResult = p.getPairPlusWager();
@@ -264,14 +234,13 @@ public class GameCoordinator {
     }
 
     private void sendError(Session s, String message) {
-        send(s, "ERROR|" + message); // keep messages free of '|' and newlines
+        send(s, "ERROR|" + message);
     }
 
     private void send(Session s, String line) {
         host.send(s.clientId, line);
     }
 
-    // ---- encoding helpers ----
 
     private static String encode(List<Card> hand) {
         return hand.stream()

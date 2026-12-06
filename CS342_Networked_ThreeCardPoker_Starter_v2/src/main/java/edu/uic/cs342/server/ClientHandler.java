@@ -7,12 +7,6 @@ import java.io.PrintWriter;
 import java.net.Socket;
 import java.nio.charset.StandardCharsets;
 
-/**
- * Starter type for one connected client.
- * Students should implement Runnable (or an equivalent worker abstraction).
- */
-
-
 public class ClientHandler implements Runnable {
 
     public interface Callback {
@@ -43,7 +37,6 @@ public class ClientHandler implements Runnable {
                 callback.onMessage(this, line);
             }
         } catch (IOException e) {
-            // If we closed the socket ourselves, this is expected and not an error.
             if (!closed) {
                 callback.onError(this, "Connection error for " + id, e);
             }
@@ -57,7 +50,6 @@ public class ClientHandler implements Runnable {
         return id;
     }
 
-    /** PrintWriter is synchronized internally, so concurrent sends are safe. */
     void send(String message) {
         out.println(message);
         if (out.checkError()) {

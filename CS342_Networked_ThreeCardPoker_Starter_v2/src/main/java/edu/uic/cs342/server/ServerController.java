@@ -24,7 +24,6 @@ public class ServerController implements PokerServer.ServerListener {
     private PokerServer server;
     private GameCoordinator coordinator;
 
-    /** Both of these are only touched on the JavaFX thread. */
     private final Set<String> connectedIds = new LinkedHashSet<>();
     private final Map<String, String> playerNames = new HashMap<>();
 
@@ -58,7 +57,6 @@ public class ServerController implements PokerServer.ServerListener {
         PokerServer newServer = new PokerServer(port);
         newServer.setListener(this);
 
-        // The coordinator owns the game logic; this tells it how to reach the network and UI
         coordinator = new GameCoordinator(new GameCoordinator.Host() {
             @Override
             public void send(String clientId, String line) {
@@ -99,14 +97,11 @@ public class ServerController implements PokerServer.ServerListener {
         server.stop();
     }
 
-    /** Call from the Application's stop() so sockets are released when the window closes. */
     public void shutdown() {
         if (server != null) {
             server.stop();
         }
     }
-
-    // ---- PokerServer.ServerListener (called from networking threads) ----
 
     @Override
     public void onServerStarted(int port) {
@@ -116,7 +111,6 @@ public class ServerController implements PokerServer.ServerListener {
 
     @Override
     public void onServerStopped() {
-        // stop() clears its client map without per-client events, so reset the UI here.
         Platform.runLater(() -> {
             statusLabel.setText("Server stopped");
             connectedIds.clear();
@@ -172,9 +166,7 @@ public class ServerController implements PokerServer.ServerListener {
         }
     }
 
-    // ---- UI helpers ----
 
-    /** Rebuilds the client list from connectedIds/playerNames. Call on the JavaFX thread. */
     private void refreshClients() {
         List<String> labels = new ArrayList<>();
         for (String id : connectedIds) {
@@ -184,12 +176,10 @@ public class ServerController implements PokerServer.ServerListener {
         showClients(labels);
     }
 
-    /** Call this from any thread when adding a message to the server activity view. */
     public void log(String message) {
         Platform.runLater(() -> activityArea.appendText(message + System.lineSeparator()));
     }
 
-    /** Update the connected-client display from networking threads safely. */
     public void showClients(List<String> names) {
         Platform.runLater(() -> {
             clientsList.getItems().setAll(names);

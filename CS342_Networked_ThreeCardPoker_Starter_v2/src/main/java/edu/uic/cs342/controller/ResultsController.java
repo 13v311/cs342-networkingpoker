@@ -1,31 +1,14 @@
 package edu.uic.cs342.controller;
 
-import edu.uic.cs342.GameLogic.Dealer;
-import edu.uic.cs342.GameLogic.Player;
-import edu.uic.cs342.GameLogic.ThreeCardLogic;
 import edu.uic.cs342.SceneSwitcher;
-//import edu.uic.cs342.poker.Service.GameRules;
-import edu.uic.cs342.Service.GameService;
-import edu.uic.cs342.cards.Card;
 import edu.uic.cs342.client.ClientSession;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
-import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 
 import java.io.IOException;
-import java.util.Comparator;
 
 public class ResultsController {
-
-    @FXML
-    private Label playerLabel;
-
-    @FXML
-    private Button continueButton;
-
-    @FXML
-    private Button menuButton;
 
     @FXML
     private Label decisionLabel1;
@@ -42,20 +25,6 @@ public class ResultsController {
     @FXML
     private Label totalLabel1;
 
-    @FXML
-    private Label decisionLabel2;
-
-    @FXML
-    private Label anteLabel2;
-
-    @FXML
-    private Label playLabel2;
-
-    @FXML
-    private Label ppLabel2;
-
-    @FXML
-    private Label totalLabel2;
 
     @FXML
     private Label winner;
@@ -109,50 +78,8 @@ public class ResultsController {
         totalLabel1.setText(RoundResults.money(r.totalWinnings()));
     }
 
-    private String handRankLine(Player player){
-        ThreeCardLogic.HandRank ranking = ThreeCardLogic.evalHand(player.getHand());
-
-        return switch (ranking) {
-            case STRAIGHT_FLUSH -> "Straight Flush";
-            case THREE_OF_KIND -> "Three of a Kind";
-            case STRAIGHT -> "Straight";
-            case FLUSH -> "Flush";
-            case PAIR -> "Pair";
-            case HIGH_CARD -> {
-                Card highest = player.getHand().stream()
-                        .max(Comparator.comparingInt(Card::getValue))
-                        .orElseThrow();
-
-                yield "High Card: " + highest.rank();
-            }
-        };
-
-    }
-
-    private String handRankLine(Dealer dealer){
-        ThreeCardLogic.HandRank ranking = ThreeCardLogic.evalHand(dealer.getHand());
-
-        return switch (ranking) {
-            case STRAIGHT_FLUSH -> "Straight Flush";
-            case THREE_OF_KIND -> "Three of a Kind";
-            case STRAIGHT -> "Straight";
-            case FLUSH -> "Flush";
-            case PAIR -> "Pair";
-            case HIGH_CARD -> {
-                Card highest = dealer.getHand().stream()
-                        .max(Comparator.comparingInt(Card::getValue))
-                        .orElseThrow();
-
-                yield "High Card: " + highest.rank();
-            }
-        };
-
-    }
-
     @FXML
     private void switchToMenu(ActionEvent event) {
-        // The server answers GOODBYE and closes the connection; GameController's disconnect
-        // handler then takes us back to the connect screen.
         ClientSession.get().sendAsync("QUIT", e -> { });
     }
 

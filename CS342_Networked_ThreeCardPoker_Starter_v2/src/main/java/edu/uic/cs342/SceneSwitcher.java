@@ -11,11 +11,6 @@ import javafx.scene.Scene;
 import java.io.IOException;
 import java.util.Objects;
 
-/**
- * Swaps the root of the existing Scene. The game screen is loaded once and cached, so
- * its controller (and any state in it) survives trips to the rules/results screens.
- * Must be called on the JavaFX Application Thread.
- */
 public class SceneSwitcher {
 
     // Keep these in sync with where your .fxml files actually live on the classpath.
@@ -36,18 +31,15 @@ public class SceneSwitcher {
         return gameRoot;
     }
 
-    /** Forget the cached game screen, e.g. after disconnecting, so the next game starts fresh. */
     public static void reset() {
         gameRoot = null;
         gameController = null;
     }
 
-    /** For button handlers: pass the ActionEvent. */
     public static void switchTo(ActionEvent event, String fxmlPath) throws IOException {
         switchTo((Node) event.getSource(), fxmlPath);
     }
 
-    /** For code with no ActionEvent (e.g. after an async connect): pass any node on screen. */
     public static void switchTo(Node source, String fxmlPath) throws IOException {
         Parent newRoot;
 

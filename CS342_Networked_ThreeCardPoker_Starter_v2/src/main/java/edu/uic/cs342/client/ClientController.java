@@ -42,15 +42,10 @@ public class ClientController {
 
         statusLabel.setText("Connecting...");
 
-        // Runs on ClientSession's worker thread; both callbacks hop back to the FX thread.
         ClientSession.get().connectAsync(host, port, name,
                 () -> Platform.runLater(this::openGameScreen),
                 e -> Platform.runLater(() -> statusLabel.setText("Connection failed: " + e.getMessage())));
     }
-
-
-
-    //This part if effy prob cuz the screens not ready but the client did connect
 
     private void openGameScreen() {
         try {
@@ -66,35 +61,12 @@ public class ClientController {
         }
     }
 
+    //These two switch functions probably need to change if its even used
     @FXML
     private void switchToRules() throws Exception {
         //ClientApp.showScreen("fxml/rules.fxml", "Three Card Poker - Rules");
     }
 
-//    @FXML
-//    private void handlePlay() {
-//        // TODO: Send the Play request to the server on a worker thread.
-//    }
-//
-//    @FXML
-//    private void handleFold() {
-//        // TODO: Send the Fold request to the server on a worker thread.
-//    }
-//
-//    @FXML
-//    private void handleNewRound() {
-//        // TODO: Request a new round from the server.
-//    }
-//
-//    @FXML
-//    private void showGameScreen() throws Exception {
-//        ClientApp.showScreen("fxml/game.fxml", "Three Card Poker — Game");
-//    }
-//
-//    @FXML
-//    private void showResultsScreen() throws Exception {
-//        ClientApp.showScreen("fxml/results.fxml", "Three Card Poker — Results");
-//    }
 
     @FXML
     private void showConnectionScreen() throws Exception {

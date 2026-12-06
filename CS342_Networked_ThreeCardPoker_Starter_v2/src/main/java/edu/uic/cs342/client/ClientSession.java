@@ -16,20 +16,17 @@ public class ClientSession {
         return INSTANCE;
     }
 
-    /** One thread for connect/send keeps outgoing messages in order and off the FX thread. */
     private final ExecutorService ioExecutor = Executors.newSingleThreadExecutor(r -> {
         Thread t = new Thread(r, "client-io");
         t.setDaemon(true);
         return t;
     });
 
-    // Everything below is guarded by "this"
     private TcpClient client;
     private String playerName;
     private boolean connected;
     private Consumer<String> messageHandler;
     private Runnable disconnectHandler;
-    /** Messages that arrive while no screen is registered (e.g. mid-transition). */
     private final Queue<String> pending = new ArrayDeque<>();
 
     private ClientSession() { } //is this needed
@@ -38,7 +35,7 @@ public class ClientSession {
                              Runnable onSuccess, Consumer<IOException> onError) {
         ioExecutor.execute(() -> {
             disconnect();
-            resetMessageRouting();// drop any previous connection first
+            resetMessageRouting();
 
             TcpClient c = new TcpClient();
             c.setListener(new TcpClient.MessageListener() {
@@ -55,7 +52,7 @@ public class ClientSession {
 
             try {
                 c.connect(host, port);
-                c.send("JOIN|" + name); // tentative protocol; the server doesn't parse this yet
+                c.send("JOIN|" + name);
             } catch (IOException e) {
                 onError.accept(e);
                 return;
@@ -65,9 +62,9 @@ public class ClientSession {
 
             Thread listener = new Thread(() -> {
                 try {
-                    c.listen(); // blocks until the connection ends
+                    c.listen();
                 } catch (IOException ignored) {
-                    // onDisconnected still fires, which is where we react
+                    //nothing
                 }
             }, "client-listener");
             listener.setDaemon(true);
@@ -92,7 +89,7 @@ public class ClientSession {
         Runnable handler;
         synchronized (this) {
             if (c != client) {
-                return; // an old connection finishing; ignore
+                return;
             }
             client = null;
             connected = false;
@@ -103,9 +100,6 @@ public class ClientSession {
         }
     }
 
-    // ---- sending ----
-
-    /** Sends on the worker thread. onError runs on that thread (also if not connected). */
     public void sendAsync(String message, Consumer<IOException> onError) {
         ioExecutor.execute(() -> {
             TcpClient c;
@@ -124,9 +118,6 @@ public class ClientSession {
         });
     }
 
-    // ---- receiving: the screen currently showing registers itself ----
-
-    /** Replaces the current receiver and delivers anything that arrived in between. */
     public synchronized void setMessageHandler(Consumer<String> handler) {
         messageHandler = handler;
         if (handler != null) {
@@ -136,7 +127,6 @@ public class ClientSession {
         }
     }
 
-    /** Call before loading a new screen so messages get buffered until it registers. */
     public synchronized void clearMessageHandler() {
         messageHandler = null;
     }
@@ -145,7 +135,6 @@ public class ClientSession {
         disconnectHandler = handler;
     }
 
-    /** Handlers must be quick (hand off with Platform.runLater); they run under a lock. */
     private synchronized void dispatch(String message) {
         if (messageHandler != null) {
             messageHandler.accept(message);
@@ -153,8 +142,6 @@ public class ClientSession {
             pending.add(message);
         }
     }
-
-    // ---- state ----
 
     public synchronized boolean isConnected() {
         return connected;
@@ -164,7 +151,6 @@ public class ClientSession {
         return playerName;
     }
 
-    /** Closes the connection. Call from Application.stop() as well. */
     public void disconnect() {
         TcpClient c;
         synchronized (this) {

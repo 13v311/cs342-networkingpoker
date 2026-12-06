@@ -100,7 +100,6 @@ public class GameController {
 
     private String phase = "";
     private int balance = 100;
-    /** True between sending a request and the server's answer, so double clicks do nothing. */
     private boolean requestPending = false;
 
     private String playerRank = "";
@@ -251,8 +250,6 @@ public class GameController {
     }
 
     private void onDisconnected() {
-        // The connection ended (we quit, or the server went away). Go back to the connect
-        // screen from whichever screen is showing, and forget this game screen.
         SceneSwitcher.reset();
         for (Window window : Window.getWindows()) {
             if (window.isShowing() && window.getScene() != null) {
@@ -366,7 +363,6 @@ public class GameController {
 
     private void dealCardSequence() {
         Platform.runLater(() -> {
-            //each comment represents the intended position the cards are meant to get to, from a starting pos of 400, 0 for dealer cards
             SequentialTransition sequence = new SequentialTransition();
             sequence.getChildren().add(dealCardTransition(dealerCard1)); //300, 100
             sequence.getChildren().add(dealCardTransition(dealerCard2)); //400, 100
@@ -383,7 +379,6 @@ public class GameController {
     }
 
     private Animation fadeSwapImage(ImageView img, String filename) {
-        //fade out the current img
         FadeTransition fadeOut = new FadeTransition(Duration.millis(500), img);
         fadeOut.setFromValue(1.0);
         fadeOut.setToValue(0.0);
@@ -404,8 +399,6 @@ public class GameController {
     }
 
     private static Parent root;
-
-
 
 
     private void emphasizeText(Label label) {
@@ -472,7 +465,6 @@ public class GameController {
         controller.updateResults(lastResult);
 
         delay.setOnFinished(event -> {
-            //the fxml element passed here doesn't matter
             resetCards();
             SceneSwitcher.switchTo(new ActionEvent(dealerCard1, null), root);
         });
@@ -491,7 +483,6 @@ public class GameController {
         return Arrays.asList(encoded.split(","));
     }
 
-    /** Turns a server card like "JACK:CLUBS" into the image path for that card. */
     private static String cardImagePath(String card) {
         String[] parts = card.split(":");
         String rank = parts[0];
