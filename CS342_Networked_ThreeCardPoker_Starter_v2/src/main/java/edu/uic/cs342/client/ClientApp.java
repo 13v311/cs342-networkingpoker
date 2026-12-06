@@ -6,6 +6,8 @@ import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.stage.Stage;
 
+import java.net.URL;
+
 public class ClientApp extends Application {
     private static Stage primaryStage;
 
@@ -27,6 +29,7 @@ public class ClientApp extends Application {
         primaryStage.setTitle(title);
         primaryStage.setScene(scene);
     }
+
 
     public static void main(String[] args) {
         launch(args);

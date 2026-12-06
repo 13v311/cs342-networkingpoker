@@ -97,10 +97,7 @@ public class PokerServer {
         if (l != null) {
             l.onServerStarted(port);
         }
-        // TODO: Create ServerSocket and accept multiple clients.
-        // TODO: Handle each accepted Socket on its own worker thread.
-        // TODO: Track connected clients in a shared, thread-safe data structure.
-        // TODO: Notify the controller when clients connect/disconnect.
+
     }
 
     private void acceptLoop() {
@@ -135,7 +132,6 @@ public class PokerServer {
 
 
     public void stop() {
-        // TODO: Close the listening socket and active client sockets.
         if (!running) {
             return;
         }
