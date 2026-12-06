@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
-<?xml version="1.0" encoding="UTF-8"?>
 
 <?import java.lang.*?>
 <?import java.util.*?>
@@ -15,7 +14,7 @@
 <?import javafx.scene.image.Image?>
 <StackPane xmlns="http://javafx.com/javafx"
            xmlns:fx="http://javafx.com/fxml"
-           fx:controller="edu.uic.cs342.client.ClientController"
+           fx:controller="edu.uic.cs342.controller.GameController"
            stylesheets="@../../css/game.css">
   <padding><Insets top="24" right="24" bottom="24" left="24"/></padding>
 
@@ -121,8 +120,8 @@
         </VBox>
 
         <HBox spacing="25" alignment="CENTER">
-          <Button fx:id="PlayButton1" styleClass="primary-button, play-button" text="Play" onAction="#handlePlay"/>
-          <Button fx:id="FoldButton1" styleClass="secondary-button, fold-button" text="Fold" onAction="#handleFold"/>
+          <Button fx:id="PlayButton1" styleClass="primary-button, play-button" text="Play" onAction="#play1"/>
+          <Button fx:id="FoldButton1" styleClass="secondary-button, fold-button" text="Fold" onAction="#fold1"/>
         </HBox>
       </VBox>
       <Region HBox.hgrow="ALWAYS"/>

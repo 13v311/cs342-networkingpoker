@@ -1,4 +1,4 @@
-package edu.uic.cs342.client;
+package edu.uic.cs342;
 
 import javafx.scene.Scene;
 

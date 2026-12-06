@@ -1,5 +1,6 @@
 package edu.uic.cs342.client;
 
+import edu.uic.cs342.SceneSwitcher;
 import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.scene.control.Label;
@@ -53,15 +54,21 @@ public class ClientController {
 
     private void openGameScreen() {
         try {
-            ClientApp.showScreen("fxml/game.fxml", "Three Card Poker — Game");
+//            ClientApp.showScreen("fxml/game.fxml", "Three Card Poker — Game")
+            SceneSwitcher.switchTo(statusLabel, SceneSwitcher.GAME_FXML);
         } catch (Exception e) {
-            statusLabel.setText("Could not open game screen: " + e.getMessage());
+            e.printStackTrace();
+            Throwable root = e;
+            while (root.getCause() != null) {
+                root = root.getCause();
+            }
+            statusLabel.setText("Could not open game screen: " + root);
         }
     }
 
     @FXML
     private void switchToRules() throws Exception {
-        ClientApp.showScreen("fxml/rules.fxml", "Three Card Poker - Rules");
+        //ClientApp.showScreen("fxml/rules.fxml", "Three Card Poker - Rules");
     }
 
 //    @FXML

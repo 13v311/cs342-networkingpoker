@@ -20,7 +20,7 @@ public class GameService {
     private GameRules rules;
     private int player1DidWin;
 
-    public GameService(Player player1, Player player2, DealerInterface dealer, GameRules rules){
+    public GameService(Player player1, DealerInterface dealer, GameRules rules){
         this.player1 = player1;
         //this.player2 = player2;
         this.dealer = dealer;
