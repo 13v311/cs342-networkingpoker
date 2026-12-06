@@ -9,7 +9,7 @@
 <?import javafx.geometry.Insets?>
 <VBox xmlns="http://javafx.com/javafx"
       xmlns:fx="http://javafx.com/fxml"
-      fx:controller="edu.uic.cs342.client.ClientController"
+      fx:controller="edu.uic.cs342.controller.ResultsController"
       stylesheets="@../../css/results.css">
 
   <VBox minWidth="650.0" minHeight="600.0">
@@ -58,10 +58,9 @@
       </HBox>
 
       <HBox alignment="CENTER" spacing="5">
-        <Button fx:id="continueButton" text="Continue" styleClass="primary-button" onAction="#handleNewRound"/>
-        <Button fx:id="viewGameButton" text="View Game" styleClass="neutral-button" onAction="#showGameScreen"/>
+        <Button fx:id="continueButton" text="Continue" styleClass="primary-button" onAction="#continueGame"/>
 
-        <Button fx:id="menuButton" text="Menu" styleClass="secondary-button" onAction="#showConnectionScreen"/>
+        <Button fx:id="menuButton" text="Menu" styleClass="secondary-button" onAction="#switchToMenu"/>
       </HBox>
     </VBox>
   </VBox>

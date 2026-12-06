@@ -24,7 +24,7 @@
       <Button styleClass="neutral-button" text="Help" onAction="#switchToRules"/>
       <Region HBox.hgrow="ALWAYS"/>
       <Button fx:id="ThemeButton" styleClass="neutral-button" text="Theme" onAction="#switchTheme"/>
-      <Button fx:id="ResultsButton" styleClass="primary-button" text="View Results" onAction="#switchTheme"/>
+
     </HBox>
 
 

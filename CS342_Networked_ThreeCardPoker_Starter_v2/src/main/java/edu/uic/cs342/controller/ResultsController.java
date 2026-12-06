@@ -7,6 +7,7 @@ import edu.uic.cs342.SceneSwitcher;
 //import edu.uic.cs342.poker.Service.GameRules;
 import edu.uic.cs342.Service.GameService;
 import edu.uic.cs342.cards.Card;
+import edu.uic.cs342.client.ClientSession;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
@@ -17,22 +18,6 @@ import java.util.Comparator;
 
 public class ResultsController {
 
-    private GameService gameService;
-    private Player player1;
-    private Player player2;
-    private Dealer dealer;
-
-    public void setGameService(GameService gameService) {
-        this.gameService = gameService;
-        updateResults();
-    }
-
-    public void setPlayers(Player player1, Dealer dealer) {
-        this.player1 = player1;
-        this.dealer = dealer;
-        updateResults();
-
-    }
     @FXML
     private Label playerLabel;
 
@@ -78,9 +63,6 @@ public class ResultsController {
     @FXML
     private Label winnerHow;
 
-    public void initialize() {
-        //updateResults();
-    }
 
     private GameController gameController;
 
@@ -89,43 +71,42 @@ public class ResultsController {
     }
 
 
-    private void updateResults() {
+    public void updateResults(RoundResults r) {
+        String player = RoundResults.prettyRank(r.playerHandRank());
+        String dealer = RoundResults.prettyRank(r.dealerHandRank());
 
-        if(player1.getDidWin() == 1 && player2.getDidWin() == 1){
-            winner.setText("Player 1 and 2 Wins");
-            winnerHow.setText(handRankLine(player1) + " and " + handRankLine(player2));
+        switch (r.outcome()) {
+            case "WIN" -> {
+                winner.setText("You Win!");
+                winnerHow.setText("Your " + player + " beats the dealer's " + dealer);
+            }
+            case "LOSE" -> {
+                winner.setText("Dealer Wins");
+                winnerHow.setText("Dealer's " + dealer + " beats your " + player);
+            }
+            case "PUSH" -> {
+                winner.setText("Push");
+                winnerHow.setText("Your " + player + " ties the dealer's " + dealer);
+            }
+            case "FOLD" -> {
+                winner.setText("You Folded");
+                winnerHow.setText("You lose your ante and Pair Plus");
+            }
+            case "DEALER_NO_QUALIFY" -> {
+                winner.setText("Dealer Does Not Qualify");
+                winnerHow.setText("Your ante pays 1:1 and your play wager is returned");
+            }
+            default -> {
+                winner.setText(r.outcome());
+                winnerHow.setText("");
+            }
         }
-        else if(player1.getDidWin() == 1){
-            winner.setText("Player 1 Wins");
-            winnerHow.setText(handRankLine(player1));
-        }
-        else if(player2.getDidWin() == 1){
-            winner.setText("Player 2 Wins");
-            winnerHow.setText(handRankLine(player2));
-        }
-        else{
-            winner.setText("Dealer Wins");
-            winnerHow.setText(handRankLine(dealer));
-        }
 
-
-        anteLabel1.setText("$"+player1.getAnte());
-        anteLabel2.setText("$"+player2.getAnte());
-
-        System.out.println("Ante label:" + anteLabel1);
-
-        if(player1.getFolded()) {decisionLabel1.setText("Folded");
-        } else {decisionLabel1.setText("Played");}
-
-        if(player2.getFolded()) {decisionLabel2.setText("Folded");
-        } else {decisionLabel2.setText("Played");}
-
-        playLabel1.setText("$" + player1.getPlayWager());
-        playLabel2.setText("$" + player2.getPlayWager());
-        ppLabel1.setText("$" + player1.getPairPlusWager());
-        ppLabel2.setText("$" + player2.getPairPlusWager());
-        totalLabel1.setText("$" + player1.getWinnings());
-        totalLabel2.setText("$" + player2.getWinnings());
+        decisionLabel1.setText("FOLD".equals(r.outcome()) ? "Folded" : "Played");
+        anteLabel1.setText(RoundResults.money(r.anteResult()));
+        playLabel1.setText(RoundResults.money(r.playResult()));
+        ppLabel1.setText(RoundResults.money(r.pairPlusResult()));
+        totalLabel1.setText(RoundResults.money(r.totalWinnings()));
     }
 
     private String handRankLine(Player player){
@@ -169,15 +150,16 @@ public class ResultsController {
     }
 
     @FXML
-    private void switchToMenu(ActionEvent event) throws IOException {
-        SceneSwitcher.switchTo(event, "/edu/uic/cs342/fxml/welcome.fxml");
+    private void switchToMenu(ActionEvent event) {
+        // The server answers GOODBYE and closes the connection; GameController's disconnect
+        // handler then takes us back to the connect screen.
+        ClientSession.get().sendAsync("QUIT", e -> { });
     }
 
     @FXML
     private void continueGame(ActionEvent event) throws IOException {
-        //gameController.prepNextGame();
-        SceneSwitcher.switchTo(event, "/edu/uic/cs342/fxml/game.fxml");
-
+        ClientSession.get().sendAsync("NEW_ROUND", e -> { });
+        SceneSwitcher.switchTo(event, SceneSwitcher.GAME_FXML);
     }
 
 

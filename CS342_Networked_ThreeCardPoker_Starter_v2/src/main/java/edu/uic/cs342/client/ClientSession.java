@@ -37,7 +37,8 @@ public class ClientSession {
     public void connectAsync(String host, int port, String name,
                              Runnable onSuccess, Consumer<IOException> onError) {
         ioExecutor.execute(() -> {
-            disconnect(); // drop any previous connection first
+            disconnect();
+            resetMessageRouting();// drop any previous connection first
 
             TcpClient c = new TcpClient();
             c.setListener(new TcpClient.MessageListener() {
@@ -54,7 +55,7 @@ public class ClientSession {
 
             try {
                 c.connect(host, port);
-                c.send("JOIN " + name); // tentative protocol; the server doesn't parse this yet
+                c.send("JOIN|" + name); // tentative protocol; the server doesn't parse this yet
             } catch (IOException e) {
                 onError.accept(e);
                 return;
@@ -74,6 +75,11 @@ public class ClientSession {
 
             onSuccess.run();
         });
+    }
+
+    private synchronized void resetMessageRouting() {
+        messageHandler = null;
+        pending.clear();
     }
 
     private synchronized void markConnected(TcpClient c, String name) {

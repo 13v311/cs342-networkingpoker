@@ -8,9 +8,13 @@ import javafx.scene.control.TextArea;
 import javafx.scene.control.TextField;
 
 import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 
-public class ServerController implements PokerServer.ServerListener{
+public class ServerController implements PokerServer.ServerListener {
     @FXML private TextField portField;
     @FXML private Label statusLabel;
     @FXML private Label clientCountLabel;
@@ -18,8 +22,17 @@ public class ServerController implements PokerServer.ServerListener{
     @FXML private TextArea activityArea;
 
     private PokerServer server;
+    private GameCoordinator coordinator;
 
-    private final List<String> clientNames = new ArrayList<>();
+    /** Both of these are only touched on the JavaFX thread. */
+    private final Set<String> connectedIds = new LinkedHashSet<>();
+    private final Map<String, String> playerNames = new HashMap<>();
+
+    @FXML
+    private void initialize() {
+        statusLabel.setText("Server stopped");
+        showClients(List.of());
+    }
 
     @FXML
     private void handleStartServer() {
@@ -42,16 +55,42 @@ public class ServerController implements PokerServer.ServerListener{
             return;
         }
 
-        // start() returns right away: accepting happens on PokerServer's own thread.
-        server = new PokerServer(port);
-        server.setListener(this);
+        PokerServer newServer = new PokerServer(port);
+        newServer.setListener(this);
+
+        // The coordinator owns the game logic; this tells it how to reach the network and UI
+        coordinator = new GameCoordinator(new GameCoordinator.Host() {
+            @Override
+            public void send(String clientId, String line) {
+                newServer.sendTo(clientId, line);
+            }
+
+            @Override
+            public void disconnect(String clientId) {
+                newServer.disconnect(clientId);
+            }
+
+            @Override
+            public void log(String message) {
+                ServerController.this.log(message);
+            }
+
+            @Override
+            public void playerNamed(String clientId, String name) {
+                Platform.runLater(() -> {
+                    playerNames.put(clientId, name);
+                    refreshClients();
+                });
+            }
+        });
+
+        server = newServer;
         log("Starting server on port " + port + "...");
         server.start();
     }
 
     @FXML
     private void handleStopServer() {
-        // TODO: Stop accepting connections and close connected client sockets.
         if (server == null || !server.isRunning()) {
             log("Server is not running.");
             return;
@@ -60,13 +99,14 @@ public class ServerController implements PokerServer.ServerListener{
         server.stop();
     }
 
+    /** Call from the Application's stop() so sockets are released when the window closes. */
     public void shutdown() {
         if (server != null) {
             server.stop();
         }
     }
 
-
+    // ---- PokerServer.ServerListener (called from networking threads) ----
 
     @Override
     public void onServerStarted(int port) {
@@ -79,34 +119,47 @@ public class ServerController implements PokerServer.ServerListener{
         // stop() clears its client map without per-client events, so reset the UI here.
         Platform.runLater(() -> {
             statusLabel.setText("Server stopped");
-            clientNames.clear();
-            showClients(new ArrayList<>(clientNames));
+            connectedIds.clear();
+            playerNames.clear();
+            refreshClients();
         });
         log("Server stopped.");
     }
 
     @Override
     public void onClientConnected(String clientId) {
+        GameCoordinator c = coordinator;
+        if (c != null) {
+            c.clientConnected(clientId);
+        }
         Platform.runLater(() -> {
-            clientNames.add(clientId);
-            showClients(new ArrayList<>(clientNames));
+            connectedIds.add(clientId);
+            refreshClients();
         });
-        log(clientId + " connected.");
+        log("Client " + clientId + " connected.");
     }
 
     @Override
     public void onClientDisconnected(String clientId) {
+        GameCoordinator c = coordinator;
+        if (c != null) {
+            c.clientDisconnected(clientId);
+        }
         Platform.runLater(() -> {
-            clientNames.remove(clientId);
-            showClients(new ArrayList<>(clientNames));
+            connectedIds.remove(clientId);
+            playerNames.remove(clientId);
+            refreshClients();
         });
-        log(clientId + " disconnected.");
+        log("Client " + clientId + " disconnected.");
     }
 
     @Override
     public void onMessageReceived(String clientId, String message) {
-        // TODO: Hand off to the poker game logic. For now just show it.
         log(clientId + ": " + message);
+        GameCoordinator c = coordinator;
+        if (c != null) {
+            c.handleMessage(clientId, message);
+        }
     }
 
     @Override
@@ -119,7 +172,17 @@ public class ServerController implements PokerServer.ServerListener{
         }
     }
 
-    // ---- UI helpers (safe to call from any thread) ----
+    // ---- UI helpers ----
+
+    /** Rebuilds the client list from connectedIds/playerNames. Call on the JavaFX thread. */
+    private void refreshClients() {
+        List<String> labels = new ArrayList<>();
+        for (String id : connectedIds) {
+            String name = playerNames.get(id);
+            labels.add(name != null ? name + " (" + id + ")" : id);
+        }
+        showClients(labels);
+    }
 
     /** Call this from any thread when adding a message to the server activity view. */
     public void log(String message) {

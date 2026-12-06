@@ -10,12 +10,10 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.atomic.AtomicInteger;
 
-/**
- * TODO: Implement the server using ServerSocket.
- * Keep networking independent of JavaFX controller code.
- */
+
 public class PokerServer {
 
+    /** Callbacks are invoked from server/worker threads, NOT the JavaFX thread. */
     public interface ServerListener {
         void onServerStarted(int port);
         void onServerStopped();
@@ -27,7 +25,7 @@ public class PokerServer {
 
     private final int port;
     private final Map<String, ClientHandler> clients = new ConcurrentHashMap<>();
-    private final AtomicInteger idCounter = new AtomicInteger(1);
+    private final AtomicInteger idCounter = new AtomicInteger(101);
 
     private volatile ServerListener listener;
     private volatile ServerSocket serverSocket;
@@ -36,6 +34,7 @@ public class PokerServer {
     private ExecutorService workerPool;
     private Thread acceptThread;
 
+    /** Receives events from every ClientHandler and forwards them to the ServerListener. */
     private final ClientHandler.Callback handlerCallback = new ClientHandler.Callback() {
         @Override
         public void onMessage(ClientHandler handler, String message) {
@@ -68,10 +67,12 @@ public class PokerServer {
         this.port = port;
     }
 
-    public void setListener(ServerListener listener) {this.listener = listener;}
+    public void setListener(ServerListener listener) {
+        this.listener = listener;
+    }
 
-
-    public void start() {
+    /** Opens the listening socket and starts accepting clients in the background. */
+    public synchronized void start() {
         if (running) {
             return;
         }
@@ -97,14 +98,13 @@ public class PokerServer {
         if (l != null) {
             l.onServerStarted(port);
         }
-
     }
 
     private void acceptLoop() {
         while (running) {
             try {
                 Socket socket = serverSocket.accept();
-                String id = "Player-" + idCounter.getAndIncrement();
+                String id = String.valueOf(idCounter.getAndIncrement());
                 ClientHandler handler = new ClientHandler(id, socket, handlerCallback);
                 clients.put(id, handler);
                 workerPool.execute(handler);
@@ -121,17 +121,14 @@ public class PokerServer {
                 break;
             } catch (IOException e) {
                 if (running) {
-                    notifyError("Accept failed", e); //don't know if throw type is right, will come back to
+                    notifyError("Accept failed", e);
                 }
             }
         }
     }
 
-
-
-
-
-    public void stop() {
+    /** Closes the listening socket and every active client connection. */
+    public synchronized void stop() {
         if (!running) {
             return;
         }
@@ -160,6 +157,7 @@ public class PokerServer {
         }
     }
 
+    /** Sends a line of text to every connected client. */
     public void broadcast(String message) {
         for (ClientHandler handler : clients.values()) {
             handler.send(message);
@@ -174,6 +172,17 @@ public class PokerServer {
         }
         handler.send(message);
         return true;
+    }
+
+    /**
+     * Closes one client's socket. The handler's read loop then ends and the normal
+     * disconnect callbacks fire. Call this right after sending GOODBYE.
+     */
+    public void disconnect(String clientId) {
+        ClientHandler handler = clients.get(clientId);
+        if (handler != null) {
+            handler.close();
+        }
     }
 
     public int getClientCount() {
@@ -194,6 +203,4 @@ public class PokerServer {
             l.onError(message, cause);
         }
     }
-
-
 }
