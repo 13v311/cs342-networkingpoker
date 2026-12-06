@@ -1,133 +1,130 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<?import javafx.scene.control.*?>
-<?import javafx.scene.layout.*?>
-
-<?import java.lang.*?>
-<?import java.util.*?>
-<?import javafx.scene.*?>
-<?import javafx.scene.control.*?>
-<?import javafx.scene.layout.*?>
 
 <?import javafx.geometry.Insets?>
-<?import javafx.scene.image.ImageView?>
-
+<?import javafx.scene.control.*?>
 <?import javafx.scene.image.Image?>
+<?import javafx.scene.image.ImageView?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.shape.Circle?>
+
 <StackPane xmlns="http://javafx.com/javafx"
            xmlns:fx="http://javafx.com/fxml"
            fx:controller="edu.uic.cs342.controller.GameController"
            stylesheets="@../../css/game.css">
-  <padding><Insets top="24" right="24" bottom="24" left="24"/></padding>
+  <padding><Insets top="12" right="24" bottom="12" left="24"/></padding>
 
-  <!-- Layer 1, the original content -->
-  <VBox>
-    <HBox fx:id="buttonHeader" spacing="10" alignment="CENTER">
+  <VBox spacing="6" alignment="TOP_CENTER">
+
+    <!-- Header: Help, connection indicator, Theme -->
+    <HBox fx:id="buttonHeader" spacing="14" alignment="CENTER_LEFT">
       <Button styleClass="neutral-button" text="Help" onAction="#switchToRules"/>
+      <HBox fx:id="connectionBox" spacing="6" alignment="CENTER_LEFT">
+        <Circle radius="5" fill="#2e9e5b"/>
+        <Label fx:id="connectionLabel" text="Connection"/>
+      </HBox>
       <Region HBox.hgrow="ALWAYS"/>
       <Button fx:id="ThemeButton" styleClass="neutral-button" text="Theme" onAction="#switchTheme"/>
-
     </HBox>
 
-
-    <VBox fx:id="dealerBox" styleClass="dealer-box" spacing="10" alignment="CENTER">
-      <Pane prefWidth="500.0" prefHeight="200.0">
-        <ImageView fx:id="deckCard" fitHeight="80" fitWidth="60" layoutY="0.0" layoutX="400.0">
-          <image>
-            <Image url="/edu/uic/cs342/images/PNG-cards-1.3/back_of_card.png"/>
-          </image>
-        </ImageView>
-        <padding><Insets top="24" right="24" bottom="24" left="24"/></padding>
-        <Label text="Dealer" styleClass="player-label"></Label>
-        <ImageView fx:id="dealerCard1" fitHeight="80" fitWidth="60.0" layoutY="100.0" layoutX="300.0">
+    <!-- Dealer: deck on the left, three cards centered -->
+    <VBox fx:id="dealerBox" styleClass="dealer-box" spacing="4" alignment="CENTER">
+      <Label text="Dealer" styleClass="player-label"/>
+      <Pane prefWidth="520" minWidth="520" maxWidth="520"
+            prefHeight="90" minHeight="90" maxHeight="90">
+        <ImageView fx:id="deckCard" fitHeight="80" fitWidth="60" layoutX="0.0" layoutY="0.0">
           <image>
             <Image url="/edu/uic/cs342/images/PNG-cards-1.3/back_of_card.png"/>
           </image>
         </ImageView>
 
-        <ImageView fx:id="dealerCard2" fitHeight="80.0" fitWidth="60.0" layoutY="100.0" layoutX="400.0">
+        <ImageView fx:id="dealerCard1" fitHeight="80.0" fitWidth="60.0" layoutX="150.0" layoutY="0.0">
           <image>
             <Image url="/edu/uic/cs342/images/PNG-cards-1.3/back_of_card.png"/>
           </image>
         </ImageView>
 
-        <ImageView fx:id="dealerCard3" fitHeight="80.0" fitWidth="60.0" layoutY="100.0" layoutX="500.0">
+        <ImageView fx:id="dealerCard2" fitHeight="80.0" fitWidth="60.0" layoutX="230.0" layoutY="0.0">
           <image>
             <Image url="/edu/uic/cs342/images/PNG-cards-1.3/back_of_card.png"/>
           </image>
         </ImageView>
 
+        <ImageView fx:id="dealerCard3" fitHeight="80.0" fitWidth="60.0" layoutX="310.0" layoutY="0.0">
+          <image>
+            <Image url="/edu/uic/cs342/images/PNG-cards-1.3/back_of_card.png"/>
+          </image>
+        </ImageView>
       </Pane>
       <Label fx:id="dealerQualifyLabel" styleClass="hand-label"/>
     </VBox>
 
-    <VBox fx:id="errorBox" alignment="CENTER">
+    <!-- Server errors and messages show in the gap between dealer and player -->
+    <VBox fx:id="errorBox" alignment="CENTER" minHeight="24">
       <Label fx:id="errorMessage" styleClass="error"/>
     </VBox>
-    <HBox fx:id="playersBox">
 
-      <VBox fx:id="P1Box" styleClass="player-box" spacing="10" alignment="CENTER">
-        <padding><Insets top="24" right="24" bottom="24" left="24"/></padding>
-        <HBox.margin>
-          <Insets top="30.0"/>
-        </HBox.margin>
+    <!-- Player -->
+    <VBox fx:id="P1Box" styleClass="player-box" spacing="6" alignment="CENTER">
+      <Pane prefWidth="520" minWidth="520" maxWidth="520"
+            prefHeight="90" minHeight="90" maxHeight="90">
+        <ImageView fx:id="p1Card1" fitHeight="80.0" fitWidth="60.0" layoutX="150.0" layoutY="0.0">
+          <image>
+            <Image url="/edu/uic/cs342/images/PNG-cards-1.3/back_of_card.png"/>
+          </image>
+        </ImageView>
 
-        <Pane prefWidth="350" prefHeight="150">
-          <VBox>
-            <Label text="Player 1" styleClass="player-label"/>
-            <Label fx:id="HandLabel1" styleClass="hand-label"/>
-          </VBox>
+        <ImageView fx:id="p1Card2" fitHeight="80.0" fitWidth="60.0" layoutX="230.0" layoutY="0.0">
+          <image>
+            <Image url="/edu/uic/cs342/images/PNG-cards-1.3/back_of_card.png"/>
+          </image>
+        </ImageView>
 
+        <ImageView fx:id="p1Card3" fitHeight="80.0" fitWidth="60.0" layoutX="310.0" layoutY="0.0">
+          <image>
+            <Image url="/edu/uic/cs342/images/PNG-cards-1.3/back_of_card.png"/>
+          </image>
+        </ImageView>
+      </Pane>
 
-          <ImageView fx:id="p1Card1" fitHeight="80.0" fitWidth="60.0" layoutY="0.0" layoutX="100.0">
-            <image>
-              <Image url="/edu/uic/cs342/images/PNG-cards-1.3/back_of_card.png"/>
-            </image>
-          </ImageView>
+      <Label fx:id="HandLabel1" styleClass="hand-label"/>
 
-          <ImageView fx:id="p1Card2" fitHeight="80.0" fitWidth="60.0" layoutY="0.0" layoutX="200.0">
-            <image>
-              <Image url="/edu/uic/cs342/images/PNG-cards-1.3/back_of_card.png"/>
-            </image>
-          </ImageView>
-
-          <ImageView fx:id="p1Card3" fitHeight="80.0" fitWidth="60.0" layoutY="0.0" layoutX="300.0">
-            <image>
-              <Image url="/edu/uic/cs342/images/PNG-cards-1.3/back_of_card.png"/>
-            </image>
-          </ImageView>
-        </Pane>
-
-        <VBox styleClass="label-box" alignment="CENTER" spacing="5">
-          <HBox spacing="5">
-            <Label text="Total:"/>
-            <Label fx:id="TotalLabel1"/>
-          </HBox>
-
-          <HBox spacing="5">
-            <Label text="Winnings:"/>
-            <Label fx:id="WinningsLabel1"/>
-          </HBox>
-
-          <HBox spacing="20" alignment="CENTER">
-            <HBox spacing="5">
-              <Label text="Ante:"/>
-              <TextField fx:id="anteField1" promptText="enter amt" styleClass="amtField1, active" prefColumnCount="5"/>
-            </HBox>
-            <HBox spacing="5">
-              <Label text="Pair Plus:"/>
-              <TextField fx:id="pairPlusField1" promptText="enter amt" styleClass="amtField1, active" prefColumnCount="5"/>
-            </HBox>
-          </HBox>
-        </VBox>
-
-        <HBox spacing="25" alignment="CENTER">
-          <Button fx:id="PlayButton1" styleClass="primary-button, play-button" text="Play" onAction="#play1"/>
-          <Button fx:id="FoldButton1" styleClass="secondary-button, fold-button" text="Fold" onAction="#fold1"/>
+      <!-- Total and Winnings in bordered boxes -->
+      <HBox spacing="40" alignment="CENTER">
+        <HBox spacing="6" alignment="CENTER_LEFT" prefWidth="230" minWidth="230"
+              style="-fx-border-color: -fx-box-border; -fx-border-radius: 4; -fx-padding: 8 16;">
+          <Label text="Total:"/>
+          <Label fx:id="TotalLabel1"/>
         </HBox>
-      </VBox>
-      <Region HBox.hgrow="ALWAYS"/>
-    </HBox>
-    <HBox fx:id="buttonFooter" spacing="10" alignment="CENTER">
-      <Button fx:id="DealButton" styleClass="primary-button, deal-button, active" text="Deal" onAction="#deal"/>
-    </HBox>
+        <HBox spacing="6" alignment="CENTER_LEFT" prefWidth="230" minWidth="230"
+              style="-fx-border-color: -fx-box-border; -fx-border-radius: 4; -fx-padding: 8 16;">
+          <Label text="Winnings:"/>
+          <Label fx:id="WinningsLabel1"/>
+        </HBox>
+      </HBox>
+
+      <!-- Wagers: the play wager always equals the ante, so it mirrors the ante field -->
+      <HBox spacing="40" alignment="CENTER">
+        <HBox spacing="8" alignment="CENTER_LEFT">
+          <Label text="Ante:"/>
+          <TextField fx:id="anteField1" promptText="enter amt" styleClass="amtField1, active" prefColumnCount="5"/>
+          <HBox spacing="0" alignment="CENTER_LEFT" style="-fx-opacity: 0.7;">
+            <Label text="Play: $"/>
+            <Label text="${anteField1.text}"/>
+          </HBox>
+        </HBox>
+        <HBox spacing="8" alignment="CENTER_LEFT">
+          <Label text="Pair Plus:"/>
+          <TextField fx:id="pairPlusField1" promptText="enter amt" styleClass="amtField1, active" prefColumnCount="5"/>
+        </HBox>
+      </HBox>
+
+      <!-- Actions -->
+      <HBox fx:id="buttonFooter" spacing="14" alignment="CENTER">
+        <Button fx:id="DealButton" styleClass="primary-button, deal-button, active" text="Deal" onAction="#deal"/>
+        <Button fx:id="PlayButton1" styleClass="primary-button, play-button" text="Play" onAction="#play1" visible="false" managed="false"/>
+        <Button fx:id="FoldButton1" styleClass="secondary-button, fold-button" text="Fold" onAction="#fold1" visible="false" managed="false"/>
+      </HBox>
+    </VBox>
+
   </VBox>
 </StackPane>

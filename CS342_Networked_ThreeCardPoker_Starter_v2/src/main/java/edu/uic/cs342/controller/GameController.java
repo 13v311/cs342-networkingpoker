@@ -139,6 +139,7 @@ public class GameController {
         setActive(DealButton, false);
         setActive(PlayButton1, false);
         setActive(FoldButton1, false);
+        showDealButton(true);
 
 
         ClientSession session = ClientSession.get();
@@ -185,6 +186,7 @@ public class GameController {
                 dealerQualifyLabel.setText("");
                 errorMessage.setText("");
 
+                showDealButton(true);
                 setActive(DealButton, true);
                 setActive(PlayButton1, false);
                 setActive(FoldButton1, false);
@@ -193,6 +195,7 @@ public class GameController {
             }
             case "DECIDING" -> {
                 errorMessage.setText("");
+                showDealButton(false);
                 setActive(DealButton, false);
                 setActive(PlayButton1, true);
                 setActive(FoldButton1, true);
@@ -200,6 +203,7 @@ public class GameController {
                 pairPlusField1.setEditable(false);
             }
             case "RESULTS" -> {
+                showDealButton(false);
                 setActive(DealButton, false);
                 setActive(PlayButton1, false);
                 setActive(FoldButton1, false);
@@ -533,4 +537,12 @@ public class GameController {
         HandLabel1.setText(labelText);
     }
 
+    private void showDealButton(boolean showDeal) {
+        DealButton.setVisible(showDeal);
+        DealButton.setManaged(showDeal);
+        PlayButton1.setVisible(!showDeal);
+        PlayButton1.setManaged(!showDeal);
+        FoldButton1.setVisible(!showDeal);
+        FoldButton1.setManaged(!showDeal);
+    }
 }
