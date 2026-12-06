@@ -10,10 +10,14 @@ import java.util.function.Consumer;
 
 public class ClientSession {
 
-    private static final ClientSession INSTANCE = new ClientSession();
+    private static ClientSession instance = new ClientSession();
 
     public static ClientSession get() {
-        return INSTANCE;
+        return instance;
+    }
+
+    public static void setInstance(ClientSession session) {
+        instance = session;
     }
 
     private final ExecutorService ioExecutor = Executors.newSingleThreadExecutor(r -> {
@@ -29,7 +33,7 @@ public class ClientSession {
     private Runnable disconnectHandler;
     private final Queue<String> pending = new ArrayDeque<>();
 
-    private ClientSession() { } //is this needed
+    protected ClientSession() { } //is this needed
 
     public void connectAsync(String host, int port, String name,
                              Runnable onSuccess, Consumer<IOException> onError) {
@@ -74,7 +78,7 @@ public class ClientSession {
         });
     }
 
-    private synchronized void resetMessageRouting() {
+    public synchronized void resetMessageRouting() {
         messageHandler = null;
         pending.clear();
     }
@@ -93,6 +97,16 @@ public class ClientSession {
             }
             client = null;
             connected = false;
+            handler = disconnectHandler;
+        }
+        if (handler != null) {
+            handler.run();
+        }
+    }
+
+    protected void fireDisconnected() {
+        Runnable handler;
+        synchronized (this) {
             handler = disconnectHandler;
         }
         if (handler != null) {
@@ -135,7 +149,7 @@ public class ClientSession {
         disconnectHandler = handler;
     }
 
-    private synchronized void dispatch(String message) {
+    public synchronized void dispatch(String message) {
         if (messageHandler != null) {
             messageHandler.accept(message);
         } else {
